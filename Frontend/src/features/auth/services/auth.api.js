@@ -2,7 +2,9 @@ import axios from "axios"
 
 
 const api = axios.create({
-    baseURL: "http://localhost:3000",
+    // Empty = same origin: Vite proxies /api in dev, vercel.json rewrites it in production.
+    // Set VITE_API_URL only to call a backend on another origin directly.
+    baseURL: import.meta.env.VITE_API_URL ?? "",
     withCredentials: true
 })
 

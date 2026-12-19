@@ -1,0 +1,28 @@
+# Render Blueprint: backend API (Express + MongoDB Atlas + Gemini + Puppeteer)
+services:
+  - type: web
+    name: ai-interview-prep-api
+    runtime: node
+    plan: free
+    rootDir: Backend
+    # Puppeteer downloads Chrome into Backend/.cache (see .puppeteerrc.cjs),
+    # so the browser from the build is still there at runtime
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # client -> Vercel rewrite -> Render proxy -> app
+      - key: TRUST_PROXY
+        value: "2"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: GOOGLE_GENAI_API_KEY
+        sync: false
+      - key: CLIENT_URL
+        sync: false

@@ -58,7 +58,12 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
 
 
 async function generatePdfFromHtml(htmlContent) {
-    const browser = await puppeteer.launch()
+    // Containers (Render) run as root without a usable /dev/shm, so Chrome needs these flags there
+    const browser = await puppeteer.launch({
+        args: process.platform === "linux"
+            ? [ "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage" ]
+            : []
+    })
     const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: "networkidle0" })
 

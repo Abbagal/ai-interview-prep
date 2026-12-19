@@ -14,10 +14,26 @@ if (process.env.TRUST_PROXY) {
 
 app.use(express.json())
 app.use(cookieParser())
+// Comma-separated list of allowed browser origins
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map(origin => origin.trim())
+
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true
 }))
+
+/* health check for the hosting platform; also reports the client IP the app sees, to verify TRUST_PROXY */
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok", clientIp: req.ip })
+})
+
+// API responses are per-user: never let a CDN or proxy cache them
+app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store")
+    next()
+})
 
 /* require all the routes here */
 const authRouter = require("./routes/auth.routes")
