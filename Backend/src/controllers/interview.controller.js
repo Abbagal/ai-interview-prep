@@ -1,3 +1,4 @@
+const mongoose = require("mongoose")
 const pdfParse = require("pdf-parse")
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
@@ -41,6 +42,12 @@ async function getInterviewReportByIdController(req, res) {
 
     const { interviewId } = req.params
 
+    if (!mongoose.isValidObjectId(interviewId)) {
+        return res.status(404).json({
+            message: "Interview report not found."
+        })
+    }
+
     const interviewReport = await interviewReportModel.findOne({ _id: interviewId, user: req.user.id })
 
     if (!interviewReport) {
@@ -75,7 +82,14 @@ async function getAllInterviewReportsController(req, res) {
 async function generateResumePdfController(req, res) {
     const { interviewReportId } = req.params
 
-    const interviewReport = await interviewReportModel.findById(interviewReportId)
+    if (!mongoose.isValidObjectId(interviewReportId)) {
+        return res.status(404).json({
+            message: "Interview report not found."
+        })
+    }
+
+    // Only the owner of the report may generate a resume from it
+    const interviewReport = await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id })
 
     if (!interviewReport) {
         return res.status(404).json({
